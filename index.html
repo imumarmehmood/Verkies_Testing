@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My First Website</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f4f8;
+      text-align: center;
+      padding: 40px;
+    }
+    h1 {
+      color: #2b6cb0;
+    }
+    button {
+      background-color: #2b6cb0;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Hello, I'm Umar! 👋</h1>
+  <p>This is my first website. I'm learning web development.</p>
+  <button onclick="sayHello()">Click me</button>
+  <p id="message"></p>
+
+  <script>
+    function sayHello() {
+      document.getElementById("message").textContent = "You clicked the button! 🎉";
+    }
+  </script>
+</body>
+</html>
