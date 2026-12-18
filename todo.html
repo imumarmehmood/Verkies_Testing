@@ -87,6 +87,7 @@
 
     <!-- 3. Shows how many tasks are left -->
     <p class="counter" id="counter"></p>
+        <p class="counter"><button onclick="clearCompleted()">Clear completed</button></p>
 
     <p class="counter"><a href="index.html">← Back to home</a></p>
   </div>
@@ -121,6 +122,12 @@
     // Ticks or unticks a task. "index" is the task's position in the array.
     function toggleTask(index) {
       tasks[index].done = !tasks[index].done;   // ! flips true <-> false
+      saveTasks();
+      showTasks();
+    }
+    // Removes every task that is ticked.
+    function clearCompleted() {
+      tasks = tasks.filter(function (task) { return !task.done; });
       saveTasks();
       showTasks();
     }
