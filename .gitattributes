@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Git hooks must keep Linux line endings, or they will not run
+.githooks/* text eol=lf

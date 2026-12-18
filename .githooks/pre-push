@@ -1,0 +1,4 @@
+#!/bin/sh
+# Git runs this file every time you type "git push".
+# It asks the Verkies Dashboard for approval before anything goes to GitHub.
+exec node "$(dirname "$0")/pre-push.js" "$@"

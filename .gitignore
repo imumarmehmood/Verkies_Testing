@@ -1,0 +1,2 @@
+# Secret settings: never send these to GitHub
+.env

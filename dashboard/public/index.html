@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verkies Dashboard</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1a202c;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --blue: #2b6cb0;
+      --green: #2f855a;
+      --red: #c53030;
+      --amber: #b7791f;
+      --add-bg: #e6ffed;
+      --del-bg: #ffeef0;
+      --warn-bg: #fff8e1;
+      --code-bg: #f8fafc;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f141b;
+        --card: #18202b;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --line: #2a3441;
+        --blue: #63a4e8;
+        --green: #48bb78;
+        --red: #f56565;
+        --amber: #ecc94b;
+        --add-bg: #12301f;
+        --del-bg: #3a1a1d;
+        --warn-bg: #33290f;
+        --code-bg: #111821;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    main { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+    header { margin-bottom: 24px; }
+    h1 { margin: 0; font-size: 26px; }
+    h2 { font-size: 16px; margin: 28px 0 10px; }
+    .sub { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
+    button {
+      font: inherit;
+      font-size: 14px;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      cursor: pointer;
+      color: white;
+      background: var(--blue);
+    }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    button.approve { background: var(--green); }
+    button.reject { background: var(--red); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--warn-bg);
+      color: var(--amber);
+    }
+    .title { font-size: 17px; font-weight: 600; }
+    .meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .branch {
+      font-family: ui-monospace, Consolas, monospace;
+      background: var(--code-bg);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 1px 5px;
+    }
+    .commits { list-style: none; padding: 0; margin: 14px 0 0; }
+    .commits li { padding: 6px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
+    .commits li:last-child { border-bottom: none; }
+    .sha { font-family: ui-monospace, Consolas, monospace; color: var(--muted); margin-right: 8px; }
+    .file { border: 1px solid var(--line); border-radius: 8px; margin-top: 12px; overflow: hidden; }
+    .file-name {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 13px;
+      padding: 8px 10px;
+      background: var(--code-bg);
+      border-bottom: 1px solid var(--line);
+    }
+    pre { margin: 0; font-size: 12.5px; overflow-x: auto; max-height: 360px; font-family: ui-monospace, Consolas, monospace; }
+    pre div { padding: 0 10px; white-space: pre; }
+    pre .add { background: var(--add-bg); }
+    pre .del { background: var(--del-bg); }
+    pre .hunk { color: var(--muted); }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 16px 0 6px; }
+    input {
+      width: 100%;
+      max-width: 320px;
+      font: inherit;
+      font-size: 15px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+    }
+    .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+    .empty { text-align: center; padding: 40px 16px; color: var(--muted); }
+    .empty strong { display: block; color: var(--text); font-size: 18px; margin-bottom: 6px; }
+    .empty code { font-family: ui-monospace, Consolas, monospace; }
+    .notice { padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; display: none; }
+    .notice.show { display: block; }
+    .notice.ok { background: var(--add-bg); }
+    .notice.bad { background: var(--del-bg); }
+    .history { list-style: none; padding: 0; margin: 0; }
+    .history li { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .history li:last-child { border-bottom: none; }
+    .history .when { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Verkies Dashboard</h1>
+      <p class="sub">Every <strong>git push</strong> waits here for approval before it goes to <strong id="repo">GitHub</strong></p>
+    </header>
+
+    <div class="notice" id="notice"></div>
+    <div id="waiting"><div class="card empty">Loading…</div></div>
+
+    <h2>Earlier pushes</h2>
+    <div class="card"><ul class="history" id="history"></ul></div>
+  </main>
+
+  <script>
+    let info = { passwordRequired: false };
+    let drawnKey = "";  // what is on screen now, so we only redraw when something changed
+
+    const notice = document.getElementById("notice");
+
+    function showNotice(text, ok) {
+      notice.textContent = text;
+      notice.className = "notice show " + (ok ? "ok" : "bad");
+    }
+
+    // Asks our server for data.
+    async function api(url, options) {
+      const res = await fetch(url, options);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Something went wrong");
+      return data;
+    }
+
+    // Small helper to create an element with a class and text.
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function timeAgo(date) {
+      const seconds = Math.round((Date.now() - new Date(date)) / 1000);
+      if (seconds < 60) return "just now";
+      const minutes = Math.round(seconds / 60);
+      if (minutes < 60) return minutes + " min ago";
+      return new Date(date).toLocaleString();
+    }
+
+    // Shows one changed file, with added lines green and removed lines red.
+    function makeFile(f) {
+      const box = el("div", "file");
+      box.appendChild(el("div", "file-name", f.file + "  (" + f.status + ")"));
+      const pre = el("pre");
+      (f.patch || "(nothing to show)").split("\n").forEach((line) => {
+        if (/^(diff |index |\+\+\+|---)/.test(line)) return;
+        let kind = "";
+        if (line.startsWith("+")) kind = "add";
+        else if (line.startsWith("-")) kind = "del";
+        else if (line.startsWith("@@")) kind = "hunk";
+        pre.appendChild(el("div", kind, line || " "));
+      });
+      box.appendChild(pre);
+      return box;
+    }
+
+    // A full card for a push that is waiting for a decision.
+    function makeWaitingCard(r) {
+      const card = el("div", "card");
+      const top = el("div", "top");
+      top.appendChild(el("span", "badge", "Waiting for approval"));
+      top.appendChild(el("span", "title", "Push #" + r.id));
+      card.appendChild(top);
+
+      const meta = el("div", "meta");
+      meta.append(timeAgo(r.created) + " · to ");
+      (r.branches.length ? r.branches : r.deletes).forEach((b) => meta.appendChild(el("span", "branch", b)));
+      if (r.deletes.length) meta.append(" · ⚠️ deletes branch " + r.deletes.join(", ") + " on GitHub");
+      card.appendChild(meta);
+
+      if (r.commits.length) {
+        const list = el("ul", "commits");
+        r.commits.forEach((c) => {
+          const li = el("li");
+          li.appendChild(el("span", "sha", c.sha));
+          li.append(c.message + " — " + c.author);
+          list.appendChild(li);
+        });
+        card.appendChild(list);
+      }
+      r.files.forEach((f) => card.appendChild(makeFile(f)));
+
+      let password = null;
+      if (info.passwordRequired) {
+        card.appendChild(el("label", "", "Dashboard password"));
+        password = el("input");
+        password.type = "password";
+        password.autocomplete = "current-password";
+        card.appendChild(password);
+      }
+
+      const actions = el("div", "actions");
+      const approve = el("button", "approve", "Approve and send to GitHub");
+      const reject = el("button", "reject", "Reject");
+      actions.append(approve, reject);
+      card.appendChild(actions);
+
+      approve.onclick = () => decide(r, "approve", { password: password ? password.value : "" }, [approve, reject]);
+      reject.onclick = () => {
+        const reason = prompt("Why are you rejecting push #" + r.id + "? (optional)", "");
+        if (reason === null) return;
+        decide(r, "reject", { reason }, [approve, reject]);
+      };
+      return card;
+    }
+
+    async function decide(r, action, body, buttons) {
+      buttons.forEach((b) => (b.disabled = true));
+      try {
+        await api("/api/requests/" + r.id + "/" + action, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        showNotice(action === "approve"
+          ? "✅ Push #" + r.id + " approved. It is going to GitHub now."
+          : "❌ Push #" + r.id + " rejected. Nothing was sent to GitHub.", true);
+        load(true);
+      } catch (error) {
+        showNotice("Could not " + action + " push #" + r.id + ": " + error.message, false);
+        buttons.forEach((b) => (b.disabled = false));
+        load(true);
+      }
+    }
+
+    const STATUS_TEXT = {
+      approved: "✅ Approved",
+      rejected: "❌ Rejected",
+      cancelled: "⏹️ Cancelled",
+    };
+
+    async function load(force) {
+      let requests;
+      try {
+        requests = await api("/api/requests");
+      } catch (error) {
+        showNotice("Lost contact with the dashboard server. Is it still running?", false);
+        return;
+      }
+      const key = requests.map((r) => r.id + r.status).join(",");
+      if (!force && key === drawnKey) return; // nothing changed: don't wipe what you typed
+      drawnKey = key;
+
+      const waitingBox = document.getElementById("waiting");
+      waitingBox.innerHTML = "";
+      const waiting = requests.filter((r) => r.status === "waiting");
+      if (!waiting.length) {
+        const empty = el("div", "card empty");
+        empty.appendChild(el("strong", "", "No pushes waiting 🎉"));
+        empty.append("Commit your changes and run ");
+        empty.appendChild(el("code", "", "git push"));
+        empty.append(". The push shows up here and waits for you.");
+        waitingBox.appendChild(empty);
+      }
+      waiting.forEach((r) => waitingBox.appendChild(makeWaitingCard(r)));
+
+      const history = document.getElementById("history");
+      history.innerHTML = "";
+      const done = requests.filter((r) => r.status !== "waiting");
+      if (!done.length) history.appendChild(el("li", "sub", "Nothing yet."));
+      done.forEach((r) => {
+        const li = el("li");
+        const what = r.commits.length ? r.commits.map((c) => c.message).join(", ") : "delete " + r.deletes.join(", ");
+        li.appendChild(el("div", "", STATUS_TEXT[r.status] + " · Push #" + r.id + ": " + what));
+        li.appendChild(el("div", "when",
+          new Date(r.created).toLocaleString() + " · " + (r.branches.join(", ") || r.deletes.join(", ")) + (r.reason ? " · Reason: " + r.reason : "")));
+        history.appendChild(li);
+      });
+    }
+
+    // Start: get the settings, show the pushes, and check again every 3 seconds.
+    api("/api/info").then((data) => {
+      info = data;
+      document.getElementById("repo").textContent = data.repo;
+      load(true);
+    });
+    setInterval(() => load(false), 3000);
+  </script>
+</body>
+</html>
