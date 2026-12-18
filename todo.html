@@ -87,7 +87,8 @@
 
     <!-- 3. Shows how many tasks are left -->
     <p class="counter" id="counter"></p>
-        <p class="counter"><button onclick="clearCompleted()">Clear completed</button></p>
+    <!-- my work -->
+        <!-- <p class="counter"><button onclick="clearCompleted()">Clear completed</button></p> -->
 
     <p class="counter"><a href="index.html">← Back to home</a></p>
   </div>
@@ -126,11 +127,12 @@
       showTasks();
     }
     // Removes every task that is ticked.
-    function clearCompleted() {
-      tasks = tasks.filter(function (task) { return !task.done; });
-      saveTasks();
-      showTasks();
-    }
+    // My Work
+    // function clearCompleted() {
+    //   tasks = tasks.filter(function (task) { return !task.done; });
+    //   saveTasks();
+    //   showTasks();
+    // }
 
     // Deletes a task.
     function deleteTask(index) {
