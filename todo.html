@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My To-Do List</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f4f8;
+      padding: 40px 16px;
+    }
+    .app {
+      max-width: 420px;
+      margin: 0 auto;
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    h1 {
+      color: #2b6cb0;
+      text-align: center;
+      margin-top: 0;
+    }
+    .add-row {
+      display: flex;
+      gap: 8px;
+    }
+    #taskInput {
+      flex: 1;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      background-color: #2b6cb0;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+    li span {
+      flex: 1;
+    }
+    li.done span {
+      text-decoration: line-through;
+      color: #999;
+    }
+    .delete {
+      background-color: #e53e3e;
+      padding: 4px 10px;
+      font-size: 14px;
+    }
+    .counter {
+      text-align: center;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>My To-Do List ✅</h1>
+
+    <!-- 1. The box where you type a new task, and the Add button -->
+    <div class="add-row">
+      <input id="taskInput" type="text" placeholder="What do you need to do?">
+      <button onclick="addTask()">Add</button>
+    </div>
+
+    <!-- 2. The list of tasks. JavaScript fills this in. -->
+    <ul id="taskList"></ul>
+
+    <!-- 3. Shows how many tasks are left -->
+    <p class="counter" id="counter"></p>
+
+    <p class="counter"><a href="index.html">← Back to home</a></p>
+  </div>
+
+  <script>
+    // ARRAY: holds all our tasks. Each task is an object like
+    // { text: "Buy milk", done: false }
+    // We load saved tasks from localStorage, or start with an empty list.
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    // Saves the tasks in the browser, so they are still there after a refresh.
+    function saveTasks() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    // Adds a new task from the input box.
+    function addTask() {
+      const input = document.getElementById("taskInput");
+      const text = input.value.trim();   // trim() removes extra spaces
+
+      if (text === "") {
+        alert("Please type a task first!");
+        return;                          // stop here, don't add an empty task
+      }
+
+      tasks.push({ text: text, done: false });  // add to the array
+      input.value = "";                         // clear the input box
+      saveTasks();
+      showTasks();
+    }
+
+    // Ticks or unticks a task. "index" is the task's position in the array.
+    function toggleTask(index) {
+      tasks[index].done = !tasks[index].done;   // ! flips true <-> false
+      saveTasks();
+      showTasks();
+    }
+
+    // Deletes a task.
+    function deleteTask(index) {
+      tasks.splice(index, 1);   // remove 1 item at that position
+      saveTasks();
+      showTasks();
+    }
+
+    // Draws the whole list on the page from the array.
+    function showTasks() {
+      const list = document.getElementById("taskList");
+      list.innerHTML = "";   // empty the list first
+
+      // LOOP: go through every task in the array
+      tasks.forEach(function (task, index) {
+        const li = document.createElement("li");
+        if (task.done) {
+          li.classList.add("done");
+        }
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.done;
+        checkbox.onclick = function () { toggleTask(index); };
+
+        const span = document.createElement("span");
+        span.textContent = task.text;
+
+        const del = document.createElement("button");
+        del.textContent = "Delete";
+        del.className = "delete";
+        del.onclick = function () { deleteTask(index); };
+
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        li.appendChild(del);
+        list.appendChild(li);
+      });
+
+      // Count the tasks that are not done yet
+      const left = tasks.filter(function (task) { return !task.done; }).length;
+      document.getElementById("counter").textContent = left + " task(s) left";
+    }
+
+    // Pressing Enter in the input box also adds the task.
+    document.getElementById("taskInput").addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        addTask();
+      }
+    });
+
+    // Show the saved tasks when the page first opens.
+    showTasks();
+  </script>
+</body>
+</html>
