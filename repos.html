@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Repositories</title>
+    <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f4f8;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 16px;
+    }
+    h1 {
+      color: #2b6cb0;
+      text-align: center;
+    }
+    #status {
+      text-align: center;
+      color: #666;
+    }
+
+    /* The box that holds all the cards: a grid that fits as many columns as there is room for */
+    #repoList {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    /* One card (it is a link, so remove the blue underline) */
+    #repoList a {
+      display: block;
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      text-decoration: none;
+      color: #1a202c;
+      border: 2px solid transparent;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    /* When the mouse is over a card */
+    #repoList a:hover {
+      border-color: #2b6cb0;
+      transform: translateY(-3px);
+    }
+
+    #repoList h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: #2b6cb0;
+    }
+    #repoList p {
+      margin: 6px 0;
+      font-size: 14px;
+    }
+    /* The last line on the card: language and date */
+    #repoList p:last-child {
+      color: #666;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <h1>My GitHub Repositories</h1>
+  <p id="status">Loading...</p>
+
+  <!-- The cards will go in here -->
+  <div id="repoList"></div>
+
+  <script>
+        // Whose repositories to show
+    const USERNAME = "imumarmehmood";
+
+    // The API address from Step 1, plus "sort=updated" for newest first
+    const url = "https://api.github.com/users/" + USERNAME + "/repos?sort=updated";
+
+    // Asks GitHub for the list and prints it
+   
+        // Draws one card for each repository in the list
+    function showRepos(repos) {
+      const list = document.getElementById("repoList");
+      list.innerHTML = "";   // empty the box first
+
+      // LOOP: go through every repository, like tasks.forEach in todo.html
+      repos.forEach(function (repo) {
+        const card = document.createElement("a");   // a link instead of a plain box
+        card.href = repo.html_url;                    // where the link goes (from the JSON)
+        card.target = "_blank";                       // open in a new tab
+        card.rel = "noopener";                        // safety setting for new tabs
+
+        const name = document.createElement("h2");
+        name.textContent = repo.name;
+
+        const description = document.createElement("p");
+        description.textContent = repo.description || "No description";
+
+        const details = document.createElement("p");
+        const updated = new Date(repo.updated_at).toLocaleDateString();
+        details.textContent = (repo.language || "No language") + " · Updated " + updated;
+
+        card.appendChild(name);
+        card.appendChild(description);
+        card.appendChild(details);
+        list.appendChild(card);
+      });
+    }
+
+        // Asks GitHub for the list, and shows a message if something goes wrong
+    async function loadRepos() {
+      const status = document.getElementById("status");
+      try {
+        const response = await fetch(url);
+
+        if (response.status === 403) {
+          // GitHub allows 60 requests per hour without logging in
+          status.textContent = "GitHub's hourly limit was reached. Please try again in a little while.";
+          return;
+        }
+
+        if (!response.ok) {
+          // GitHub answered, but with an error (for example 404 = user not found)
+          status.textContent = "Could not load repositories (GitHub said " + response.status + ").";
+          return;
+        }
+
+        const repos = await response.json();
+
+        if (repos.length === 0) {
+          status.textContent = "No public repositories yet.";
+          return;
+        }
+
+        status.textContent = "Found " + repos.length + " repositories";
+        showRepos(repos);
+      } catch (error) {
+        // No answer at all, for example no internet connection
+        status.textContent = "Could not reach GitHub. Check your internet connection.";
+      }
+    }
+        loadRepos();   // run it when the page opens
+  </script>
+</body>
+</html>
